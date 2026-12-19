@@ -425,6 +425,28 @@
       else if (a.age > a.life) kill(a, '壽終（模擬壽命）');
     }
 
+    /* colony floor: whatever the cause, a colony below the default three is topped up by a migrant from the caldera rim
+     * (only when the cap allows three, and not for 90 s after a manual cull, so removing one on purpose still works) */
+    {
+      const want = Math.min(DEFAULT_CAP, P.cap), have = P.agents.length + 1;
+      if (have < want && Date.now() - (P.lastCull || 0) > 90000) {
+        P.floorT = (P.floorT || 0) + sdt;
+        if (P.floorT > 15) {
+          P.floorT = 0;
+          const salt = 0x51 + P.births + P.deaths * 3;
+          const spec = founderSpec(salt);
+          const ang = Math.atan2(vent.z, vent.x) + Math.PI + (Math.random() - 0.5) * 1.6;
+          const x = clamp(vent.x + Math.cos(ang) * 420, -CFG.arena + 60, CFG.arena - 60), z = clamp(vent.z + Math.sin(ang) * 420, -CFG.arena + 60, CFG.arena - 60);
+          const ag = makeAgent(spec, x, z, 0.55, 66, 3);
+          ag.age = ag.life * 0.1;
+          P.agents.push(ag);
+          pushLog('MIGRANT', `migrant ${ag.id}`);
+          note(`POPULATION // 遷入個體 ${ag.id}（族群低於 ${want}，由荒原邊緣遷入）`, 'ok');
+          audio('birth', { x, z });
+        }
+      } else P.floorT = 0;
+    }
+
     /* hero: crowd stress and soft separation (hero sim itself is unchanged) */
     const hs = neighborsOf({ x: cr.x, z: cr.z, growth: cr.growth == null ? 1 : cr.growth }, P.agents.map(a => ({ x: a.x, z: a.z, a: a.a, growth: a.growth })));
     if (hs.crowd > 1) cr.energy = clamp(cr.energy - sdt * 0.04 * (hs.crowd - 1), 0, 100);
@@ -943,6 +965,7 @@
   function cull() {
     const so = selectedObject();
     if (so === 'hero') { note('POPULATION // 主角是觀測標本，不能移除；請先點選背景個體。', 'warn'); return false; }
+    P.lastCull = Date.now();
     kill(so, '人為移除');
     updatePanel();
     return true;

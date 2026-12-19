@@ -64,6 +64,8 @@ Do **not** replace box faces with `beginShape(TRIANGLES)` just to reduce draw ca
 
 - `camera.js` is an adapter: gestures become the same mouse events the sketch already handles (mousemove / mousedown / mouseup / dblclick on the p5 canvas). Do not add a second input path into the simulation.
 - ml5.js and the MediaPipe model files are local (`vendor/ml5.min.js`, `vendor/mediapipe/hands/`) and are loaded only when the camera is switched on. No CDN. Nothing is recorded or uploaded; an indicator and a mirrored preview are visible while the camera is on.
+- Gesture menu, per-hand ground rings and the preview use the project palette and fonts; the menu hides the stage footer / habitat key while visible and is hidden below 700 px. Ground rings reuse the sketch's `ring()`; no new draw path.
+- Orbit offsets are added in `camPre` and removed in `camPost` around the sketch's own camera maths (`camera.js` never writes `cam` permanently); fist = grab, offsets ease back after 5 s without hands.
 - Detection runs at about 10 Hz and slows itself down on slow machines; check FPS with the P key before and after switching it on.
 
 ## Performance policy
