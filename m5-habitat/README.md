@@ -8,9 +8,15 @@
 ## 這一站要交的四件套
 
 - [x] 程式碼：棲地與互動（`index.html`、`terrain.js`、`camera.js`、`rhythm.js`、`tour.js`、`perf.js`、`sketch.js`、`ecology.js`、`population.js`、`audio.js`、`style.css`、`vendor/`、`fonts/`，含全本機 ml5 handPose 感測）
-- [ ] 截圖或影片：有人進來時的樣子
+- [x] 截圖或影片：有人進來時的樣子（`m5-habitat.mp4`）
 - [x] 反思：下面那段，一百到兩百字，自己寫
 - [x] AI 揭露欄：下面的表格
+
+### 棲地與觀眾互動影片展示
+
+<video src="m5-habitat.mp4" controls width="100%"></video>
+
+> 🎬 **影片檔案**：[點此在 GitHub 開啟／預覽棲地互動影片 (`m5-habitat.mp4`)](m5-habitat.mp4)
 
 > 📖 **完整設定與操作指南**：請參閱本資料夾的 [`notes.md`](notes.md) 物種日誌。
 
