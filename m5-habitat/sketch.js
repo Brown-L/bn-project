@@ -74,10 +74,10 @@ function triggerGlitch(dur=260){const el=document.getElementById('stage');if(!el
 function draw(){
  /* Slow frames no longer run the creatures in slow motion: the frame time is up to 0.1 s and the simulation
     (not the drawing) is split into steps of at most 0.04 s. At normal speed (n = 1) this is the same as before. */
- const raw=Math.min(deltaTime/1000,.1),n=Math.max(1,Math.ceil(raw/.04)),dt=raw/n;elapsed+=dt;updatePress();updateEnvironment(dt);applyEnvToCreature(dt);const ts=window.NF_POP?window.NF_POP.scale():1;if(window.NF_ECO)window.NF_ECO.tick(dt*ts);clear();updateCamera(raw);updateMouseHit();updateCreature(dt);updateGround(dt);if(window.NF_POP)window.NF_POP.update(dt,ts);
+ const raw=Math.min(deltaTime/1000,.25),n=Math.max(1,Math.ceil(raw/.04)),dt=raw/n;elapsed+=dt;updatePress();updateEnvironment(dt);applyEnvToCreature(dt);const ts=window.NF_POP?window.NF_POP.scale():1;if(window.NF_ECO)window.NF_ECO.tick(dt*ts);clear();updateCamera(raw);updateMouseHit();updateCreature(dt);updateGround(dt);if(window.NF_POP)window.NF_POP.update(dt,ts);
  for(let k=1;k<n;k++){elapsed+=dt;updateEnvironment(dt);applyEnvToCreature(dt);if(window.NF_ECO)window.NF_ECO.tick(dt*ts);updateCreature(dt);updateGround(dt);if(window.NF_POP)window.NF_POP.update(dt,ts)}
- const fd=raw;drawFloor();drawFootprints(fd);drawShadow();drawShocks(fd);drawSonar(fd);drawMats(fd);drawReticle();drawVent(fd);drawCrystals(fd);drawDecor(fd);ambientLight(52,56,96);directionalLight(110,140,215,.4,.7,-.6);pointLight(255,46,147,mouse.hit.x,-70,mouse.hit.z);pointLight(25,242,255,cr.x,-360,cr.z);pointLight(255,92,36,vent.x,-70,vent.z);drawCreature(fd);if(window.NF_POP)window.NF_POP.draw(fd);drawWeather(fd);if(millis()-lastHudT>200){lastHudT=millis();updateHud();syncWinterUI()}if(window.NF_AUDIO)window.NF_AUDIO.update()}
-function updateCamera(dt){const mx=(mouseX/width-.5)||0,my=(mouseY/height-.5)||0,k=reduceMotion?0:.35;cam.yaw=lerp(cam.yaw,.6+mx*k,smooth(dt,2));cam.pitch=lerp(cam.pitch,.44+my*.12*(reduceMotion?0:1),smooth(dt,2));cam.dist=lerp(cam.dist,cam.distT,smooth(dt,5));const ft=window.NF_POP?window.NF_POP.camTarget():null,fx=ft?ft.x:cr.x,fz=ft?ft.z:cr.z;cam.cx=lerp(cam.cx,fx*.55,smooth(dt,1.6));cam.cz=lerp(cam.cz,fz*.55,smooth(dt,1.6));cam.cy=lerp(cam.cy,H(fx,fz)*.75,smooth(dt,2.2));const cp=Math.cos(cam.pitch),c=V(cam.cx,-30-cam.cy,cam.cz);cam.eye=V(c.x+Math.sin(cam.yaw)*cp*cam.dist,c.y-Math.sin(cam.pitch)*cam.dist,c.z+Math.cos(cam.yaw)*cp*cam.dist);cam.fwd=norm(sub(c,cam.eye));perspective(cam.fov,width/height,20,6000);const sh=ENV.shake*(reduceMotion?0:1),sx=sh?Math.sin(elapsed*97)*11*sh:0,sy=sh?Math.cos(elapsed*83)*7*sh:0,sz=sh?Math.sin(elapsed*71)*9*sh:0;camera(cam.eye.x+sx,cam.eye.y+sy,cam.eye.z+sz,c.x+sx*.6,c.y+sy*.6,c.z+sz*.6,0,1,0)}
+ const fd=raw;drawFloor();drawFootprints(fd);if(window.NF_RHYTHM)window.NF_RHYTHM.draw(fd);drawShadow();drawShocks(fd);drawSonar(fd);drawMats(fd);drawReticle();drawVent(fd);drawCrystals(fd);drawDecor(fd);ambientLight(52,56,96);directionalLight(110,140,215,.4,.7,-.6);pointLight(255,46,147,mouse.hit.x,-70,mouse.hit.z);pointLight(25,242,255,cr.x,-360,cr.z);pointLight(255,92,36,vent.x,-70,vent.z);drawCreature(fd);if(window.NF_POP)window.NF_POP.draw(fd);drawWeather(fd);if(millis()-lastHudT>200){lastHudT=millis();updateHud();syncWinterUI()}if(window.NF_RHYTHM)window.NF_RHYTHM.update();if(window.NF_AUDIO)window.NF_AUDIO.update()}
+function updateCamera(dt){const mx=(mouseX/width-.5)||0,my=(mouseY/height-.5)||0,k=reduceMotion?0:.35;cam.yaw=lerp(cam.yaw,.6+mx*k,smooth(dt,2));cam.pitch=lerp(cam.pitch,.44+my*.12*(reduceMotion?0:1),smooth(dt,2));cam.dist=lerp(cam.dist,cam.distT,smooth(dt,5));const ft=window.NF_POP?window.NF_POP.camTarget():null,fx=ft?ft.x:cr.x,fz=ft?ft.z:cr.z;cam.cx=lerp(cam.cx,fx*.55,smooth(dt,1.6));cam.cz=lerp(cam.cz,fz*.55,smooth(dt,1.6));cam.cy=lerp(cam.cy,H(fx,fz)*.75,smooth(dt,2.2));if(window.NF_TOUR)window.NF_TOUR.cam(cam,dt);const cp=Math.cos(cam.pitch),c=V(cam.cx,-30-cam.cy,cam.cz);cam.eye=V(c.x+Math.sin(cam.yaw)*cp*cam.dist,c.y-Math.sin(cam.pitch)*cam.dist,c.z+Math.cos(cam.yaw)*cp*cam.dist);cam.fwd=norm(sub(c,cam.eye));perspective(cam.fov,width/height,20,6000);const sh=ENV.shake*(reduceMotion?0:1),sx=sh?Math.sin(elapsed*97)*11*sh:0,sy=sh?Math.cos(elapsed*83)*7*sh:0,sz=sh?Math.sin(elapsed*71)*9*sh:0;camera(cam.eye.x+sx,cam.eye.y+sy,cam.eye.z+sz,c.x+sx*.6,c.y+sy*.6,c.z+sz*.6,0,1,0)}
 function updateMouseHit(){const right=norm(cross(cam.fwd,V(0,1,0))),down=cross(right,cam.fwd),tn=Math.tan(cam.fov/2),nx=(mouseX/width)*2-1,ny=(mouseY/height)*2-1,d=norm(add(add(cam.fwd,mul(right,nx*tn*(width/height))),mul(down,ny*tn)));let p;if(d.y>.03){let h=0;for(let it=0;it<5;it++){const t=(-h-cam.eye.y)/d.y;p=V(cam.eye.x+d.x*t,-h,cam.eye.z+d.z*t);h=H(p.x,p.z)}p.y=-h}else{const h=Math.hypot(d.x,d.z)||1;p=V(cam.eye.x+d.x/h*1500,0,cam.eye.z+d.z/h*1500)}const r=Math.hypot(p.x,p.z);if(r>CFG.arena+40){p.x*= (CFG.arena+40)/r;p.z*=(CFG.arena+40)/r}mouse.hit=mix(mouse.hit,p,.6)}
 function updateCreature(dt){const active=elapsed-mouse.lastMove<4.5&&!uiHover,M=mouse.hit,dx=M.x-cr.x,dz=M.z-cr.z,dm=Math.hypot(dx,dz),sv=cr.survival||{};let angle=cr.a,want=0;
  cr.defensive=Math.max(0,cr.defensive-dt);cr.satisfied=Math.max(0,cr.satisfied-dt);cr.glow=Math.max(0,cr.glow-dt*1.35);cr.overT=Math.max(0,cr.overT-dt);
@@ -234,7 +234,7 @@ function drawFloor(){
  if(terrainOn()){drawThermalFieldT();drawTerracesT()}else{drawThermalField();drawTerraces()}
  strokeWeight(1);stroke(floorCol[0],floorCol[1],floorCol[2],40+24*frost);
  if(gridGeo){noFill();model(gridGeo)}else{beginShape(LINES);for(let i=0,k=0;i<gridSegs.length;i+=4,k+=2){vertex(gridSegs[i],gridYs[k],gridSegs[i+1]);vertex(gridSegs[i+2],gridYs[k+1],gridSegs[i+3])}endShape()}
- floorRipples(cr.x,cr.z,300,C.cyan,30);floorRipples(mouse.hit.x,mouse.hit.z,220,C.cyan,24);
+ floorRipplesMulti([[cr.x,cr.z,300,C.cyan,30],[mouse.hit.x,mouse.hit.z,220,C.cyan,24]]);
  stroke(...C.pink,70);strokeWeight(2);if(boundaryGeo){noFill();model(boundaryGeo)}else{beginShape(LINES);for(let i=0,k=0;i<boundarySegs.length;i+=4,k+=2){vertex(boundarySegs[i],boundaryYs[k],boundarySegs[i+1]);vertex(boundarySegs[i+2],boundaryYs[k+1],boundarySegs[i+3])}endShape()}
 }
 function drawThermalFieldT(){
@@ -291,6 +291,31 @@ function floorRipples(x,z,r,col,a){
  }
  pop();
 }
+/* same rings as floorRipples(), but all rings of all sources in one LINES shape per stroke weight (one fill/stroke per ring) */
+function floorRipplesMulti(src){
+ const o=terrainOn()?1.4:.6,n=5,groups=[[],[]];
+ for(const [x,z,r,col,a] of src){
+  for(let i=0;i<n;i++){
+   const p=reduceMotion?.12+i*.18:(elapsed*.2+i/n)%1,rr=r*(.14+.86*p),aa=a*(1-p);
+   if(aa<1)continue;
+   groups[p<.2?0:1].push({col,aa,x,z,rr,seg:Math.max(18,Math.min(44,Math.ceil(rr/4.5)))});
+  }
+ }
+ noFill();
+ for(let g=0;g<2;g++){
+  const L=groups[g];if(!L.length)continue;
+  strokeWeight(g?.8:1.3);beginShape(LINES);
+  for(const q of L){
+   stroke(q.col[0],q.col[1],q.col[2],q.aa);
+   const seg=q.seg;let px=q.x+q.rr,pz=q.z,ph=-o-H(px,pz);
+   for(let k=1;k<=seg;k++){
+    const an=k/seg*TWO_PI,nx=q.x+Math.cos(an)*q.rr,nz=q.z+Math.sin(an)*q.rr,nh=-o-H(nx,nz);
+    vertex(px,ph,pz);vertex(nx,nh,nz);px=nx;pz=nz;ph=nh;
+   }
+  }
+  endShape();
+ }
+}
 function drawShadow(){const b=basis(),q=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([f,s])=>add(V(b.B.x,-.4,b.B.z),add(mul(b.F,f*BODY.hx*1.1),mul(b.S,s*BODY.hz*1.05)))).map(p=>V(p.x,-(terrainOn()?1.6:.4)-H(p.x,p.z),p.z));noStroke();fill(0,0,0,120);beginShape();q.forEach(p=>vertex(p.x,p.y,p.z));endShape(CLOSE)}
 function drawShocks(dt){noFill();for(let i=shocks.length-1;i>=0;i--){const s=shocks[i];s.t+=dt;if(s.t>1.1){shocks.splice(i,1);continue}const fade=1-s.t/1.1;for(let k=0;k<2;k++){const r=(s.t-k*.12)*520;if(r<=0)continue;stroke(k?C.cyan[0]:C.pink[0],k?C.cyan[1]:C.pink[1],k?C.cyan[2]:C.pink[2],230*fade);strokeWeight(k?1.5:3);ring(s.x,s.z,r,6,36)}}}
 function ringL(x,z,r,n,seg){beginShape(LINES);for(let i=0;i<seg;i++){const a0=i/seg*TWO_PI,a1=(i+1)/seg*TWO_PI;vertex(x+Math.cos(a0)*r,-.6,z+Math.sin(a0)*r);vertex(x+Math.cos(a1)*r,-.6,z+Math.sin(a1)*r)}endShape()}
@@ -313,7 +338,22 @@ function drawMats(dt){
   push();translate(m.x,-3-H(m.x,m.z),m.z);noFill();stroke(col[0],col[1],col[2],80*pulse);strokeWeight(1);line(0,0,0,0,-34-10*pulse,0);pop()}
 }
 function drawReticle(){const M=mouse.hit,c=cr.defensive>0?[255,80,96]:cr.state==='overheat'?[255,120,60]:cr.state==='feeding'?[120,255,170]:cr.state==='wary'?C.amber:C.cyan,R=26,rot=elapsed*1.4;stroke(...c,240);strokeWeight(2);noFill();for(let i=0;i<3;i++){const a=rot+i/3*TWO_PI,b=rot+(i+1)/3*TWO_PI;line(M.x+Math.cos(a)*R,M.y-1,M.z+Math.sin(a)*R,M.x+Math.cos(b)*R,M.y-1,M.z+Math.sin(b)*R)}strokeWeight(1);stroke(...c,110);ring(M.x,M.z,R*1.9,4,4);line(M.x,M.y,M.z,M.x,M.y-70,M.z);push();translate(M.x,M.y-74,M.z);noStroke();fill(...c);sphere(2.6,5,4);pop()}
-function drawDecor(dt){noFill();for(const d of decor){if(!reduceMotion)d.r+=dt*d.sp;push();translate(d.x,d.y+Math.sin(elapsed*.6+d.r)*(reduceMotion?0:10),d.z);rotateY(d.r);rotateX(d.r*.6);stroke(...(d.m?C.pink:C.cyan),70);strokeWeight(1.3);octa(d.s);pop()}}
+function drawDecor(dt){
+ /* same octahedra, rotated on the CPU and emitted as two LINES shapes (pink / cyan) instead of one shape per octahedron */
+ noFill();strokeWeight(1.3);
+ for(let g=0;g<2;g++){
+  let open=false;
+  for(const d of decor){
+   if(!!d.m!==!!g)continue;
+   if(!reduceMotion)d.r+=dt*d.sp;
+   if(!open){const c=g?C.pink:C.cyan;stroke(c[0],c[1],c[2],70);beginShape(LINES);open=true}
+   const y0=d.y+Math.sin(elapsed*.6+d.r)*(reduceMotion?0:10),r=d.r,cy=Math.cos(r),sy=Math.sin(r),rx=r*.6,cx=Math.cos(rx),sx=Math.sin(rx),s=d.s,
+    PT=[[s,0,0],[-s,0,0],[0,s*1.3,0],[0,-s*1.3,0],[0,0,s],[0,0,-s]].map(([x,y,z])=>{const y1=y*cx-z*sx,z1=y*sx+z*cx;return[x*cy+z1*sy+d.x,y1+y0,-x*sy+z1*cy+d.z]});
+   for(const a of [0,1])for(const b of [2,3])for(const c of [4,5]){const A=PT[a],B=PT[b],Cc=PT[c];vertex(A[0],A[1],A[2]);vertex(B[0],B[1],B[2]);vertex(B[0],B[1],B[2]);vertex(Cc[0],Cc[1],Cc[2]);vertex(Cc[0],Cc[1],Cc[2]);vertex(A[0],A[1],A[2])}
+  }
+  if(open)endShape();
+ }
+}
 function octa(s){const p=[[s,0,0],[-s,0,0],[0,s*1.3,0],[0,-s*1.3,0],[0,0,s],[0,0,-s]];beginShape(LINES);for(const a of [0,1])for(const b of [2,3])for(const c of [4,5]){vertex(...p[a]);vertex(...p[b]);vertex(...p[b]);vertex(...p[c]);vertex(...p[c]);vertex(...p[a])}endShape()}
 
 function drawVent(dt){const vy=-H(vent.x,vent.z),vd=Math.hypot(cr.x-vent.x,cr.z-vent.z),heat=clamp(1-vd/420,0,1),pressure=clamp(ENV.GEYSER_PSI/1000,0,1);
@@ -359,10 +399,10 @@ function drawCrystals(dt){for(const c of crystals){c.t+=dt;const e=Math.max(0,c.
  pop();
  push();translate(c.x,-2-H(c.x,c.z),c.z);noStroke();fill(...C.cyan,150*pulse);sphere(2.6,6,4);pop();
 }}
-function spawnFootprint(f,L){footprints.push({x:f.x,z:f.z,t:0,life:1.6,rot:cr.a+((L&&L.s<0)?0:Math.PI)});if(footprints.length>56)footprints.shift();if(window.NF_AUDIO)window.NF_AUDIO.event('step',{x:f.x,z:f.z,side:(L&&L.s<0)?0:1})}
+function spawnFootprint(f,L){footprints.push({x:f.x,z:f.z,t:0,life:1.6,rot:cr.a+((L&&L.s<0)?0:Math.PI)});if(footprints.length>56)footprints.shift();if(window.NF_RHYTHM){const E=window.NF_ECO;window.NF_RHYTHM.foot({id:'hero',hero:true,x:f.x,z:f.z,a:cr.a,side:(L&&L.s<0)?0:1,v:cr.v,walk:CFG.walk,spec:E&&E.state?E.state.specimen:null,growth:cr.growth,energy:cr.energy,dist:0})}if(window.NF_AUDIO)window.NF_AUDIO.event('step',{x:f.x,z:f.z,side:(L&&L.s<0)?0:1})}
 function drawFootprints(dt){const col=cr.symbiont||C.cyan,col2=cr.symbiont?mixCol(cr.symbiont,C.pink,.35):C.pink;for(let i=footprints.length-1;i>=0;i--){const f=footprints[i];f.t+=dt;if(f.t>f.life){footprints.splice(i,1);continue}const k=1-f.t/f.life,a=Math.pow(k,1.5);push();translate(f.x,-(terrainOn()?1.8:.9)-H(f.x,f.z),f.z);rotateX(HALF_PI);rotateZ(f.rot);rectMode(CENTER);noStroke();fill(...col,22*a);rect(0,0,17,17);noFill();stroke(...col,170*a);strokeWeight(1.4+2.2*a);rect(0,0,21+11*(1-k),21+11*(1-k));stroke(...col2,70*a);strokeWeight(1);rect(0,0,30+14*(1-k),30+14*(1-k));pop()}}
 
-function drawCreature(dt){const b=basis();stepLegs(b,dt);
+function drawCreature(dt){const b=basis();stepLegs(b,dt);HB.on=true;
  const def=cr.defensive>0,hot=cr.state==='overheat',dorm=cr.state==='dormant',sat=cr.satisfied>0||cr.glow>0;
  const acid=cr.acidShield>.32,heat=cr.heatStress,sym=cr.symbiont,symPulse=.5+.5*Math.sin(elapsed*3.4),glowCol=sym||C.cyan;
  const dormPulse=.3+.2*(.5+.5*Math.sin(elapsed*.55));
@@ -373,9 +413,10 @@ function drawCreature(dt){const b=basis();stepLegs(b,dt);
  hull=mixCol(hull,[38,110,132],sat?.32:0);if(acid)hull=mixCol(hull,[96,64,10],.38);if(sym)hull=mixCol(hull,sym,.12+symPulse*.1);
  if(cr.glow>0){const g=cr.glow;push();translate(b.B.x,b.B.y-6,b.B.z);blendMode(ADD);stroke(glowCol[0],glowCol[1],glowCol[2],130*g);strokeWeight(1.8);const R=62+(1-g)*44;beginShape(LINES);for(let i=0;i<12;i++){const a=i/12*TWO_PI+elapsed*.6,yy=Math.sin(i*1.9)*16;vertex(Math.cos(a)*40,yy,Math.sin(a)*40);vertex(Math.cos(a)*R,yy*1.4,Math.sin(a)*R)}endShape();noStroke();fill(glowCol[0],glowCol[1],glowCol[2],20*g);sphere(44,12,10);fill(255,255,255,14*g);sphere(24,8,6);blendMode(BLEND);pop()}
  obox(b.B,b,BODY.hx,BODY.hy,BODY.hz,hull,[...edge,alpha*warn],def?2.6:1.6);obox(add(b.B,mul(b.U,BODY.hy-1)),b,BODY.hx-12,2.5,BODY.hz-10,def?[54,12,20]:[18,20,40],[...C.pink,dorm?90:200],1.2);obox(add(b.B,mul(b.F,BODY.hx+1)),b,1.5,BODY.hy-5,BODY.hz-8,[14,16,34],[...C.amber,(dorm?90:220)*warn],1.2);
+ if(acid||sym)hbFlush();
  if(acid){const gp=.6+.4*Math.sin(elapsed*4);wireBox(b.B,b,BODY.hx+8,BODY.hy+6,BODY.hz+8,[255,184,0,120*gp],1.2);wireBox(b.B,b,BODY.hx+15,BODY.hy+11,BODY.hz+15,[255,184,0,48*gp],1);push();translate(b.B.x,b.B.y,b.B.z);blendMode(ADD);noStroke();fill(255,184,0,20*gp);sphere(64,12,8);blendMode(BLEND);pop()}
  if(sym){push();translate(b.B.x,b.B.y,b.B.z);blendMode(ADD);noStroke();fill(sym[0],sym[1],sym[2],13+12*symPulse);sphere(62,12,8);blendMode(BLEND);pop();noFill();stroke(sym[0],sym[1],sym[2],55+45*symPulse);strokeWeight(1);push();translate(b.B.x,-6-(cr.gy||0),b.B.z);rotateX(HALF_PI);ellipse(0,0,BODY.hx*2+26,BODY.hz*2+26);pop()}
- for(const L of legs){const le=acid?[255,184,0]:cr.cold>.05?mixCol(edge,[70,130,255],cr.cold*.6):edge;segBox(L.hip,L.knee,6.5,6.5,mixCol(C.upper,[10,30,70],cr.cold*.6),[...le,dorm?65:200],b.F);segBox(L.knee,L.foot,9.5,8.5,mixCol(C.lower,[14,36,80],cr.cold*.55),[...le,dorm?75:230],b.F);jointCube(L.knee,5,def?[255,90,100]:acid?[255,184,0]:dorm?[30,60,90]:C.amber)}updateAntennae(b,dt);for(const c of chains)drawChain(c);
+ for(const L of legs){const le=acid?[255,184,0]:cr.cold>.05?mixCol(edge,[70,130,255],cr.cold*.6):edge;segBox(L.hip,L.knee,6.5,6.5,mixCol(C.upper,[10,30,70],cr.cold*.6),[...le,dorm?65:200],b.F);segBox(L.knee,L.foot,9.5,8.5,mixCol(C.lower,[14,36,80],cr.cold*.55),[...le,dorm?75:230],b.F);jointCube(L.knee,5,def?[255,90,100]:acid?[255,184,0]:dorm?[30,60,90]:C.amber)}updateAntennae(b,dt);for(const c of chains)drawChain(c);hbFlush();hbTips();HB.on=false;
  if(hot||heat>.28){const k=hot?warn:heat;push();translate(b.B.x,b.B.y-26,b.B.z);blendMode(ADD);noStroke();fill(hot?255:255,hot?94:120,hot?52:40,90*k);sphere(11+k*9,8,6);blendMode(BLEND);pop()}}
 const gp=(x,z)=>V(x,-H(x,z),z);
 function updateGround(dt){let m=0;const fx=Math.cos(cr.a),fz=Math.sin(cr.a),sx=-Math.sin(cr.a),sz=Math.cos(cr.a);for(const L of legs)m+=H(cr.x+fx*L.f+sx*L.s,cr.z+fz*L.f+sz*L.s);m/=legs.length;cr.gy=cr.gy==null?m:lerp(cr.gy,m,smooth(dt,7))}
@@ -388,13 +429,38 @@ function updateAntennae(b,dt){const M=V(mouse.hit.x,mouse.hit.y-48,mouse.hit.z),
  if(sonar){const toS=sub(ENV.sonarAt,base);target=add(add(base,mul(norm(toS),Math.min(len(toS),c.total*.96))),V(Math.sin(elapsed*44+c.i*1.3)*3,Math.cos(elapsed*39+c.i)*3,Math.sin(elapsed*41+c.i)*3))}
  target=mix(target,alarmTip,(def||feed||acid||sonar)?0:alarm);if(cr.alkaline>.03)target=add(target,V(Math.sin(elapsed*66+c.i*1.7)*6*cr.alkaline,Math.cos(elapsed*71+c.i)*5*cr.alkaline,Math.sin(elapsed*63+c.i*.8)*6*cr.alkaline));if(cr.airCold>.05)target=add(target,V(Math.sin(elapsed*52+c.i)*3*cr.airCold,Math.cos(elapsed*47+c.i)*2*cr.airCold,Math.cos(elapsed*55+c.i)*3*cr.airCold));c.tip=c.tip?mix(c.tip,target,smooth(dt,(alarm||def||acid||sonar)?22:9*(1-cr.airCold*.45))):target;if(!c.pts){c.pts=[base];for(let i=0;i<c.seg.length;i++)c.pts.push(add(c.pts[i],mul(idleDir,c.seg[i])))}fabrik(c.pts,c.seg,base,c.tip);c.lock=(!alarm&&!def&&!feed&&!acid&&!sonar&&active&&len(sub(c.tip,mouseTip))<8&&mouse.attention*c.w>.55)?1:0}}
 function fabrik(p,lens,base,target){const n=lens.length;p[n]=V(target.x,target.y,target.z);for(let i=n-1;i>=0;i--)p[i]=add(p[i+1],mul(norm(sub(p[i],p[i+1])),lens[i]));p[0]=V(base.x,base.y,base.z);for(let i=0;i<n;i++)p[i+1]=add(p[i],mul(norm(sub(p[i+1],p[i])),lens[i]));for(const q of p)if(q.y>-3)q.y=-3}
-function drawChain(c){const p=c.pts,n=p.length-1,dorm=cr.state==='dormant',acid=cr.acidShield>.4,sonar=ENV.sonarT>0,dark=mixCol(mixCol(C.ant,[10,26,64],cr.cold*.7),[4,8,18],dorm?.6:0),edge=cr.defensive>0?[255,80,96]:acid?[255,184,0]:cr.cold>.05?mixCol(C.pink,[72,124,255],cr.cold*.85):cr.symbiont?mixCol(C.pink,cr.symbiont,.7):C.pink,la=dorm?90:235;for(let i=0;i<n;i++){const w=3.4-i*.55;segBox(p[i],p[i+1],w,w,dark,[...edge,la],V(0,-1,0));if(i>0)jointCube(p[i],w*.78,cr.defensive>0?[255,90,100]:acid?[255,184,0]:dorm?[30,60,90]:C.amber)}const tip=p[n],tipCol=cr.defensive>0?[255,70,90]:acid?[255,184,0]:sonar?C.cyan:c.lock?C.cyan:cr.symbiont||C.pink;push();translate(tip.x,tip.y,tip.z);noStroke();fill(tipCol[0],tipCol[1],tipCol[2],dorm?140:230);sphere((c.lock?5:3.5)+(cr.alkaline>.3?Math.sin(elapsed*50+c.i)*1.4*cr.alkaline:0),6,4);pop()}
+function drawChain(c){const p=c.pts,n=p.length-1,dorm=cr.state==='dormant',acid=cr.acidShield>.4,sonar=ENV.sonarT>0,dark=mixCol(mixCol(C.ant,[10,26,64],cr.cold*.7),[4,8,18],dorm?.6:0),edge=cr.defensive>0?[255,80,96]:acid?[255,184,0]:cr.cold>.05?mixCol(C.pink,[72,124,255],cr.cold*.85):cr.symbiont?mixCol(C.pink,cr.symbiont,.7):C.pink,la=dorm?90:235;for(let i=0;i<n;i++){const w=3.4-i*.55;segBox(p[i],p[i+1],w,w,dark,[...edge,la],V(0,-1,0));if(i>0)jointCube(p[i],w*.78,cr.defensive>0?[255,90,100]:acid?[255,184,0]:dorm?[30,60,90]:C.amber)}const tip=p[n],tipCol=cr.defensive>0?[255,70,90]:acid?[255,184,0]:sonar?C.cyan:c.lock?C.cyan:cr.symbiont||C.pink;const tr=(c.lock?5:3.5)+(cr.alkaline>.3?Math.sin(elapsed*50+c.i)*1.4*cr.alkaline:0);if(HB.on)HB.tips.push([tip.x,tip.y,tip.z,tipCol,dorm?140:230,tr]);else{push();translate(tip.x,tip.y,tip.z);noStroke();fill(tipCol[0],tipCol[1],tipCol[2],dorm?140:230);sphere(tr,6,4);pop()}}
 
 function wireBox(center,b,hx,hy,hz,edge,w){const F=b.F,U=b.U,S=b.S,P=[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]].map(([f,u,s])=>add(center,add(add(mul(F,f),mul(U,u)),mul(S,s))));noFill();stroke(...edge);strokeWeight(w);beginShape(LINES);for(const e of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){vertex(P[e[0]].x,P[e[0]].y,P[e[0]].z);vertex(P[e[1]].x,P[e[1]].y,P[e[1]].z)}endShape()}
 // Box faces are batched as QUADS; TRIANGLES introduces a visible lighting seam.
-function obox(center,b,hx,hy,hz,body,edge,w){const F=b.F,U=b.U,S=b.S,P=[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]].map(([f,u,s])=>add(center,add(add(mul(F,f),mul(U,u)),mul(S,s))));const faces=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]];noStroke();fill(...body);beginShape(QUADS);for(const face of faces){for(const i of face)vertex(P[i].x,P[i].y,P[i].z)}endShape();stroke(...edge);strokeWeight(w);beginShape(LINES);for(const e of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){vertex(P[e[0]].x,P[e[0]].y,P[e[0]].z);vertex(P[e[1]].x,P[e[1]].y,P[e[1]].z)}endShape()}
-function segBox(A,B,w,d,col,edge,pole){const axis=norm(sub(B,A)),side=norm(cross(axis,pole||V(0,-1,0))),up=norm(cross(side,axis)),mid=mul(add(A,B),.5),half=len(sub(B,A))*.5,verts=[[-w,-half,-d],[w,-half,-d],[w,half,-d],[-w,half,-d],[-w,-half,d],[w,-half,d],[w,half,d],[-w,half,d]].map(([x,y,z])=>add(mid,add(add(mul(side,x),mul(axis,y)),mul(up,z))));const faces=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]];noStroke();fill(...col);beginShape(QUADS);for(const f of faces){for(const i of f)vertex(verts[i].x,verts[i].y,verts[i].z)}endShape();stroke(...edge);strokeWeight(1.4);beginShape(LINES);for(const e of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){vertex(verts[e[0]].x,verts[e[0]].y,verts[e[0]].z);vertex(verts[e[1]].x,verts[e[1]].y,verts[e[1]].z)}endShape()}
+function obox(center,b,hx,hy,hz,body,edge,w){const F=b.F,U=b.U,S=b.S,P=[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]].map(([f,u,s])=>add(center,add(add(mul(F,f),mul(U,u)),mul(S,s))));const faces=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]];if(HB.on){hbBox(P,body,edge,w);return}noStroke();fill(...body);beginShape(QUADS);for(const face of faces){for(const i of face)vertex(P[i].x,P[i].y,P[i].z)}endShape();stroke(...edge);strokeWeight(w);beginShape(LINES);for(const e of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){vertex(P[e[0]].x,P[e[0]].y,P[e[0]].z);vertex(P[e[1]].x,P[e[1]].y,P[e[1]].z)}endShape()}
+function segBox(A,B,w,d,col,edge,pole){const axis=norm(sub(B,A)),side=norm(cross(axis,pole||V(0,-1,0))),up=norm(cross(side,axis)),mid=mul(add(A,B),.5),half=len(sub(B,A))*.5,verts=[[-w,-half,-d],[w,-half,-d],[w,half,-d],[-w,half,-d],[-w,-half,d],[w,-half,d],[w,half,d],[-w,half,d]].map(([x,y,z])=>add(mid,add(add(mul(side,x),mul(axis,y)),mul(up,z))));const faces=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]];if(HB.on){hbBox(verts,col,edge,1.4);return}noStroke();fill(...col);beginShape(QUADS);for(const f of faces){for(const i of f)vertex(verts[i].x,verts[i].y,verts[i].z)}endShape();stroke(...edge);strokeWeight(1.4);beginShape(LINES);for(const e of [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]){vertex(verts[e[0]].x,verts[e[0]].y,verts[e[0]].z);vertex(verts[e[1]].x,verts[e[1]].y,verts[e[1]].z)}endShape()}
 function jointCube(p,s,col){push();translate(p.x,p.y,p.z);noStroke();ambientMaterial(...col);box(s);pop()}
+/* Hero box batching (same idea as the colony's flushBoxes): faces go into one QUADS shape (one fill() per colour) and
+ * edges into one LINES shape per stroke weight, instead of two immediate shapes per box. Only faces / edges that can face
+ * the camera are emitted; the antenna tip spheres are drawn after the flush. */
+const HB={on:false,q:new Map(),l:new Map(),tips:[]};
+const HB_F=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]],HB_E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+const HB_EF=HB_E.map(([a,b])=>{const f=[];HB_F.forEach((fc,i)=>{if(fc.includes(a)&&fc.includes(b))f.push(i)});return f});
+const HB_VIS=[0,0,0,0,0,0];
+function hbBucket(map,key,col,w){let b=map.get(key);if(!b){b={c:col,w,v:[]};map.set(key,b)}else b.c=col;return b}
+function hbBox(P,fc,ec,w){
+ let cx=0,cy=0,cz=0;for(let i=0;i<8;i++){cx+=P[i].x;cy+=P[i].y;cz+=P[i].z}cx/=8;cy/=8;cz/=8;
+ const E=cam&&cam.eye;
+ for(let f=0;f<6;f++){if(!E){HB_VIS[f]=1;continue}const q=HB_F[f],a=P[q[0]],b=P[q[1]],c=P[q[2]],d=P[q[3]],fx=(a.x+b.x+c.x+d.x)*.25,fy=(a.y+b.y+c.y+d.y)*.25,fz=(a.z+b.z+c.z+d.z)*.25;HB_VIS[f]=((fx-cx)*(E.x-fx)+(fy-cy)*(E.y-fy)+(fz-cz)*(E.z-fz))>0?1:0}
+ const fa=fc.length>3?fc[3]:255,qk=Math.round(fc[0])+','+Math.round(fc[1])+','+Math.round(fc[2])+','+Math.round(fa);
+ let b=hbBucket(HB.q,qk,[fc[0],fc[1],fc[2],fa],0),v=b.v;
+ for(let f=0;f<6;f++){if(!HB_VIS[f])continue;const q=HB_F[f];for(let k=0;k<4;k++){const p=P[q[k]];v.push(p.x,p.y,p.z)}}
+ const ea=ec.length>3?ec[3]:255,lk=w+'|'+Math.round(ec[0])+','+Math.round(ec[1])+','+Math.round(ec[2])+','+Math.round(ea);
+ b=hbBucket(HB.l,lk,[ec[0],ec[1],ec[2],ea],w);v=b.v;
+ for(let e=0;e<12;e++){const ef=HB_EF[e];if(!HB_VIS[ef[0]]&&!HB_VIS[ef[1]])continue;const a=P[HB_E[e][0]],c=P[HB_E[e][1]];v.push(a.x,a.y,a.z,c.x,c.y,c.z)}
+}
+function hbFlush(){
+ if(HB.q.size){noStroke();beginShape(QUADS);for(const b of HB.q.values()){const c=b.c,v=b.v;if(!v.length)continue;fill(c[0],c[1],c[2],c[3]);for(let i=0;i<v.length;i+=3)vertex(v[i],v[i+1],v[i+2])}endShape();HB.q.clear()}
+ if(HB.l.size){noFill();const ws=[...new Set([...HB.l.values()].map(b=>b.w))];for(const w of ws){strokeWeight(w);beginShape(LINES);for(const b of HB.l.values()){if(b.w!==w||!b.v.length)continue;const c=b.c,v=b.v;stroke(c[0],c[1],c[2],c[3]);for(let i=0;i<v.length;i+=3)vertex(v[i],v[i+1],v[i+2])}endShape()}HB.l.clear()}
+}
+function hbTips(){for(const t of HB.tips){push();translate(t[0],t[1],t[2]);noStroke();fill(t[3][0],t[3][1],t[3][2],t[4]);sphere(t[5],6,4);pop()}HB.tips.length=0}
+
 function updateHud(){const d=Math.round(Math.hypot(mouse.hit.x-cr.x,mouse.hit.z-cr.z)),meta=STATE_META[cr.state]||STATE_META.watch;ui.state.textContent=meta[0];ui.state.dataset.mode=cr.state;if(ui.code)ui.code.textContent=meta[1];ui.dist.textContent=String(d).padStart(3,'0')+'u';ui.x.textContent=String(Math.round(cr.x)).padStart(3,'0');ui.z.textContent=String(Math.round(cr.z)).padStart(3,'0');
  const vd=Math.hypot(cr.x-vent.x,cr.z-vent.z),s=bioStats(),fit=Math.round(clamp(s.habitat,0,100));let mode=fit>65?'warm':fit>35?'cold':'hot',label=mode==='warm'?'適合':mode==='cold'?'邊緣':'不適';
  const pct=fit;

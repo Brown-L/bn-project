@@ -12,6 +12,10 @@
   <script defer src="terrain.js"></script>
   <script defer src="sketch.js"></script>
   <script defer src="population.js"></script>
+  <script defer src="rhythm.js"></script>
+  <script defer src="tour.js"></script>
+  <script defer src="perf.js"></script>
+  <script defer src="camera.js"></script>
 </head>
 <body>
   <main class="shell">
@@ -34,6 +38,7 @@
       <div class="readout readout-thermal"><span class="readout-label">環境適合度 // HABITAT</span><strong id="thermalState" data-mode="warm">適合</strong><span class="meter"><i id="thermalBar" style="width:70%"></i></span><small>FIT <span id="thermalVal">070</span>% · LOCAL <b id="thermalTemp">15.0</b>°C</small></div>
       <div class="readout readout-energy"><span class="readout-label">能量儲備 // ENERGY</span><strong><span id="energy">66</span><em>%</em></strong><span class="meter pink"><i id="energyBar" style="width:66%"></i></span><small>CHEMO UPTAKE // 推測機制</small></div>
       <div class="habitat-key" aria-hidden="true"><span><i class="hot"></i>核心 過熱</span><span>菌毯帶</span><span>過渡帶</span><span><i class="cold"></i>冷外圈 · 積雪</span><span>無機化學源 H₂S · Fe²⁺</span></div>
+      <div id="rhythmHud" class="rhythm-hud" hidden aria-label="節奏視覺化：BPM、節拍與各個體節奏"><canvas id="rhythmCanvas"></canvas></div>
       <div class="lens-bar" role="group" aria-label="鏡片模式與縮放"><button type="button" class="lens-btn is-active" data-lens="0" aria-pressed="true">1 NORMAL</button><button type="button" class="lens-btn" data-lens="1" aria-pressed="false">2 THERMAL</button><button type="button" class="lens-btn" data-lens="2" aria-pressed="false">3 CHEM</button><span class="lens-hint">滾輪縮放</span><span id="followBadge" class="follow-badge" hidden></span></div>
       <div class="crosshair" aria-hidden="true"></div>
       <div class="stage-footer"><span>游標　吸引注意／靠近</span><span>點擊　地面訊號 · 長按／雙擊　投放結晶 · 快速甩動　防禦</span><span class="coord">X <b id="coordX">000</b>　 Z <b id="coordZ">000</b></span></div>
@@ -135,9 +140,9 @@
             <div class="env-row" id="rowPop">
               <div class="env-top">
                 <div><span class="env-name">族群調控</span><span class="env-code">POPULATION</span></div>
-                <div class="env-value"><input id="capNumber" type="number" min="1" max="5" step="1" value="5" inputmode="numeric" aria-label="族群上限數值"><span>CAP</span></div>
+                <div class="env-value"><input id="capNumber" type="number" min="1" max="5" step="1" value="3" inputmode="numeric" aria-label="族群上限數值"><span>CAP</span></div>
               </div>
-              <input id="capRange" type="range" min="1" max="5" step="1" value="5" aria-label="族群上限滑桿">
+              <input id="capRange" type="range" min="1" max="5" step="1" value="3" aria-label="族群上限滑桿">
               <div class="env-scale"><span>1 僅主角</span><span>3</span><span>5</span></div>
               <p class="env-note" id="capNote" data-mode="ok">放生的個體會出現在游標落點（或熱泉外圈）。</p>
               <div class="rel-grid">
@@ -175,6 +180,23 @@
             </div>
             <details class="aud-test"><summary>TEST EVENTS / 聲音事件測試</summary><div id="audioTestGrid" class="aud-test-grid"></div></details>
             <p class="panel-note">聲音在每次載入後預設關閉，需按 INITIALIZE AUDIO。按 M 可靜音。遠處同類的訊號為聲音層模擬，畫面上仍只有一隻個體。</p>
+          </section>
+
+          <section class="rhythm-panel panel-section" aria-label="腳步節奏與生成音樂">
+            <header class="panel-head"><span>RHYTHM / 腳步節奏</span><span id="rhythmStatus" data-mode="off">AUDIO OFF</span></header>
+            <p class="panel-copy">每一次腳掌著地都是一個鼓點或音符：長足＝高頻 HAT／SNARE／PLUCK，寬甲＝KICK／BASS，感測型＝金屬 PERC／BLIP；幼體音高高、節拍鬆，成體低頻穩。多隻聚集、同向行走時才會疊出 PAD、HAT、BASS、ARP。</p>
+            <div class="rhy-grid">
+              <button id="rhyMode" class="env-btn" type="button" aria-pressed="false">◧ RHYTHM MODE（R）</button>
+              <button id="rhyPlay" class="env-btn" type="button">❚❚ PAUSE</button>
+              <button id="rhySound" class="env-btn is-on" type="button" aria-pressed="true">♪ FOOTSTEP MUSIC</button>
+              <button id="rhyVisual" class="env-btn is-on" type="button" aria-pressed="true">◌ RIPPLES</button>
+              <button id="rhyMute" class="env-btn" type="button" aria-pressed="false">MUTE</button>
+            </div>
+            <div class="rhy-slider"><span>VOLUME</span><input id="rhyVol" type="range" min="0" max="100" value="90" aria-label="節奏音量"><b id="rhyVolVal">90%</b></div>
+            <div class="rhy-slider"><span>QUANTIZE</span><input id="rhyQuant" type="range" min="0" max="100" value="85" aria-label="節拍量化強度"><b id="rhyQuantVal">85%</b></div>
+            <div class="rhy-slider"><span>BACKING</span><input id="rhyBack" type="range" min="0" max="100" value="80" aria-label="群體伴奏層量"><b id="rhyBackVal">80%</b></div>
+            <p id="rhyReadout" class="panel-note">BPM -- · VOICES 0</p>
+            <p class="panel-note">QUANTIZE：腳步聲最多延後約 75 毫秒去貼齊 16 分音符格線（只延後、不提前，步態動畫不受影響）；0% ＝ 完全依腳掌著地時間。需先按 INITIALIZE AUDIO 才有聲音；波紋不需要聲音。</p>
           </section>
 
           <div class="bio-grid" aria-label="生物生理摘要">

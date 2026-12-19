@@ -749,7 +749,7 @@
    * ==================================================================== */
   const REG = {
     /* hooks that the existing sketch already calls */
-    step:      { cat: 'behavior',    cd: 0.055, label: 'step',      run: o => { footStep(o); if (Math.random() < 0.35) hullResonance(0.35); } },
+    step:      { cat: 'behavior',    cd: 0.055, label: 'step',      run: o => { if (rhythmOwnsSteps()) return; footStep(o); if (Math.random() < 0.35) hullResonance(0.35); } },
     sonar:     { cat: 'interface',   cd: 0.4,   label: 'sonar scan', run: o => { IF.radar(); groundRipple(o.x, o.z); sensorSweep({ prio: 'high' }); } },
     eruption:  { cat: 'alert',       cd: 1,     label: 'eruption',  run: () => { const v = ventInfo(); geoShift(); noise('alert', { type: 'lowpass', freq: 700, end: 160, dur: 2.6, gain: 0.5, attack: 0.04, x: v.x, z: v.z, wet: 0.3, prio: 'high' }); noise('alert', { type: 'bandpass', freq: 1800, end: 700, q: 0.7, dur: 2.0, gain: 0.3, attack: 0.1, x: v.x, z: v.z, prio: 'high' }); IF.warn(); } },
     feed:      { cat: 'interaction', cd: 0.2,   label: 'feed drop', run: o => crystalPlant(o.x, o.z) },
@@ -762,7 +762,7 @@
     crystal:   { cat: 'interaction', cd: 0.2,   label: 'crystal plant', run: o => crystalPlant(o.x, o.z) },
     absorb:    { cat: 'creature',    cd: 0.5,   label: 'absorb',    run: () => { const s = life(); [440, 660, 880].forEach((f, i) => tone('creature', f * s.ageMul, { at: i * 0.08, end: f * 2 * s.ageMul, dur: 0.4, gain: 0.18, wet: 0.35, prio: 'high' })); hullResonance(0.8); } },
 
-    agentStep: { cat: 'behavior', cd: 0.09, label: 'colony step', run: o => footStep({ x: o.x, z: o.z, side: o.side, far: clamp((o.dist || 300) / 900, 0.1, 0.8), vol: 0.6, spec: o.spec, growth: o.growth, energy: o.energy }) },
+    agentStep: { cat: 'behavior', cd: 0.09, label: 'colony step', run: o => rhythmOwnsSteps() ? 0 : footStep({ x: o.x, z: o.z, side: o.side, far: clamp((o.dist || 300) / 900, 0.1, 0.8), vol: 0.6, spec: o.spec, growth: o.growth, energy: o.energy }) },
     birth:     { cat: 'growth', cd: 0.4, label: 'colony birth', run: o => { propagation(); if (o.x != null) bioSignal({ cat: 'growth', base: 600, notes: [1, 1.5], x: o.x, z: o.z, gain: 0.16, prio: 'high' }); } },
     death:     { cat: 'growth', cd: 0.4, label: 'colony death', run: o => deathCut(o) },
     colonyCall:{ cat: 'behavior', cd: 0.4, label: 'colony call', run: () => { const a = popAgents(); if (a.length) agentCall(a[0], 0); else remoteCall(0, { far: 0.5, gain: 0.26 }); } },
@@ -836,6 +836,11 @@
     ifSave:     { cat: 'interface', cd: 0.3, label: 'record saved', run: () => IF.save() },
     ifError:    { cat: 'interface', cd: 0.3, label: 'system error', run: () => IF.error() }
   };
+
+  /* the rhythm layer (rhythm.js) voices every footfall itself while it is audible */
+  function rhythmOwnsSteps() { return !!(window.NF_RHYTHM && window.NF_RHYTHM.active()); }
+  /* shared graph for rhythm.js: same context, master chain, noise buffer and reverb send */
+  function bus() { return built && ctx ? { ctx, out: master, noise: noiseBuf, reverb: rvIn, ready: ready(), pan: panFor } : null; }
 
   function event(name, o = {}) {
     const def = REG[name];
@@ -1424,7 +1429,7 @@
 
   /* expose the graph for offline verification (read-only helpers) */
   window.NF_AUDIO = {
-    install, init, update, event, toggleMute, setMaster, setCategory, test: testEvent, state,
+    install, init, update, event, toggleMute, setMaster, setCategory, test: testEvent, state, bus, genesFor,
     events: () => Object.keys(REG),
     _debug: { get L() { return L; }, get ctx() { return ctx; }, REG, GROWTH_FN, build, setCtx(c) { ctx = c; } }
   };

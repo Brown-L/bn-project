@@ -44,7 +44,27 @@ Do **not** replace box faces with `beginShape(TRIANGLES)` just to reduce draw ca
 - Never call `fill()` / `stroke()` per vertex in immediate mode: p5 builds a p5.Color object per call. Bucket boxes by colour and set the colour once per bucket (`flushBoxes()` in `population.js`).
 - Emit only the faces and edges that can face the camera; hidden faces are occluded by opaque front faces anyway.
 - Static lines (grid, arena boundary, terrace rims, prop outlines, vent-centred rings) are retained `p5.Geometry` with per-vertex stroke colours, drawn with one `model()` call. Do not rebuild them vertex by vertex each frame.
-- Keep the simulation stable on slow frames: frame time is capped at 0.1 s and the simulation is substepped (≤ 0.04 s); drawing and camera use the whole frame time.
+- Keep the simulation stable on slow frames: frame time is capped at 0.25 s and the simulation is substepped (≤ 0.04 s per step); drawing and camera use the whole frame time. Creatures keep real-time speed down to about 4 FPS.
+- The hero's boxes are batched like the colony's (`hbBox` / `hbFlush` in `sketch.js`): one QUADS shape (one `fill()` per colour) plus one LINES shape per stroke weight, camera-facing faces and edges only; the antenna tip spheres are drawn after the flush. Knee / joint cubes still use `box()`. Do not go back to two immediate shapes per box.
+- p5 line segments are the expensive primitive (about 5–6 µs each vs 0.7 µs for a filled quad). Before adding rings or outlines, count segments; batch lines of the same stroke weight into one shape. Use the P key (`perf.js`) to read JS time vs GPU wait on the target machine.
+
+## Rhythm ripples
+
+- Footfall ripples (`rhythm.js`) are drawn once per frame as two dynamic `p5.Geometry` (one line set, one flash quad set), freed and rebuilt each frame; do not draw them ring by ring. They sit above the terrain, use `depthMask(false)` and additive blending, and use the species colours (cyan / amber / pink).
+- Sound and ripple share one scheduled time. Quantization only delays, by at most the quantize window; never move the gait animation to fit the beat.
+- Never play footfall sound from a fixed timer. Layers (pad/hat/bass/unison/arp) must fade to zero when nobody walks.
+
+## Tour
+
+- `tour.js` only moves the camera and flips existing controls; it must put lens, winter lock, rhythm HUD and the released demo individual back on exit. Captions use the project palette and fonts, sit at the bottom centre and hide the stage footer / habitat key while touring.
+- Any user input ends the tour at once. The energy mechanism is always labelled as a speculative mechanism (推測機制) in captions.
+- Kiosk mode (`?tour=1`) hides the deck and lens bar, needs one click (start screen) for audio, and resets environment and population after every tour.
+
+## Camera
+
+- `camera.js` is an adapter: gestures become the same mouse events the sketch already handles (mousemove / mousedown / mouseup / dblclick on the p5 canvas). Do not add a second input path into the simulation.
+- ml5.js and the MediaPipe model files are local (`vendor/ml5.min.js`, `vendor/mediapipe/hands/`) and are loaded only when the camera is switched on. No CDN. Nothing is recorded or uploaded; an indicator and a mirrored preview are visible while the camera is on.
+- Detection runs at about 10 Hz and slows itself down on slow machines; check FPS with the P key before and after switching it on.
 
 ## Performance policy
 

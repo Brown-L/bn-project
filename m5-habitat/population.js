@@ -14,7 +14,8 @@
 (() => {
   'use strict';
 
-  const CAP = 5;                      /* hero + background individuals */
+  const CAP = 5;                      /* largest allowed population (hero + background individuals) */
+  const DEFAULT_CAP = 3;              /* default population limit: three individuals of three different ages */
   const KEY = 'neon-fauna-pop-v1';
   const SCALES = [1, 2, 4];
   const CLAN = [[255, 46, 147], [255, 184, 0], [70, 255, 168], [84, 196, 255]];
@@ -45,7 +46,7 @@
   const P = {
     ready: false,
     agents: [],
-    cap: CAP,
+    cap: DEFAULT_CAP,
     scaleIdx: 0,
     births: 0,
     deaths: 0,
@@ -125,12 +126,16 @@
 
   function spawnFounders() {
     P.agents = [];
-    const defs = [[1, 2.4, 330], [2, 5.1, 395]];
-    for (const [salt, ang, rad] of defs) {
+    /* three different ages from the start: the hero (propagule on a fresh load), a juvenile and a mid-life adult.
+     * The adult starts part-way through its lifespan so the deaths are staggered, not simultaneous. */
+    const defs = [[1, 2.4, 330, 0.3, 0.02], [2, 5.1, 395, 1, 0.42]];
+    for (const [salt, ang, rad, growth, lifeFrac] of defs) {
       const spec = founderSpec(salt);
       const x = clamp(vent.x + Math.cos(ang) * rad, -CFG.arena + 60, CFG.arena - 60);
       const z = clamp(vent.z + Math.sin(ang) * rad, -CFG.arena + 60, CFG.arena - 60);
-      P.agents.push(makeAgent(spec, x, z, 1, 72, salt));
+      const ag = makeAgent(spec, x, z, growth, 72, salt);
+      ag.age = ag.life * lifeFrac;
+      P.agents.push(ag);
     }
     P.births = 0;
     P.deaths = 0;
@@ -170,7 +175,7 @@
   function save() {
     try {
       const data = {
-        v: 1,
+        v: 2,
         savedAt: Date.now(),
         heroSeed: ecoState().specimen.seed,
         t: P.t,
@@ -196,7 +201,7 @@
       const raw = localStorage.getItem(KEY);
       if (!raw) return null;
       const d = JSON.parse(raw);
-      if (!d || d.v !== 1 || !Array.isArray(d.agents)) return null;
+      if (!d || d.v !== 2 || !Array.isArray(d.agents)) return null;
       return d;
     } catch (_) { return null; }
   }
@@ -349,8 +354,11 @@
     a.age += sdt;
   }
 
+  /* A thin colony (three or fewer, hero included) breeds a little more readily: lower energy bar and a
+   * shorter cool-down, so the default three-individual colony refills after a death instead of fading out. */
   function canBreed(c, spec) {
-    return c.growth >= 1 && c.energy >= 72 && c.symbiosis >= 26 && c.habitat > 50 && c.cd <= 0
+    const thin = P.agents.length + 1 <= 3;
+    return c.growth >= 1 && c.energy >= (thin ? 58 : 72) && c.symbiosis >= 26 && c.habitat > 50 && c.cd <= (thin ? 40 : 0)
       && P.agents.length + 1 < P.cap && !trialActive();
   }
 
@@ -713,7 +721,7 @@
       pushBox(segmentBox(knee, foot, 9.5, 8.5, F), [...colL, 255], [...edge, dorm ? 75 : 230]);
       /* footfall → sound / print, rate limited by the audio module */
       const down = up < 0.02 && a.v > 12;
-      if (down && !a.stepSide[i]) { a.stepSide[i] = 1; if (a.audible) audio('agentStep', { x: foot.x, z: foot.z, side: i & 1, dist: a.dist, spec: a.spec, growth: a.growth, energy: a.energy }); }
+      if (down && !a.stepSide[i]) { a.stepSide[i] = 1; if (window.NF_RHYTHM) window.NF_RHYTHM.foot({ id: a.id, x: foot.x, z: foot.z, a: a.a, side: i & 1, v: a.v, walk: a.walk, spec: a.spec, growth: a.growth, energy: a.energy, dist: a.dist || 0 }); if (a.audible) audio('agentStep', { x: foot.x, z: foot.z, side: i & 1, dist: a.dist, spec: a.spec, growth: a.growth, energy: a.energy }); }
       else if (up > 0.2) a.stepSide[i] = 0;
     }
 
@@ -970,7 +978,7 @@
     const data = load();
     if (data && data.heroSeed === S.specimen.seed) {
       P.t = data.t || 0; P.births = data.births || 0; P.deaths = data.deaths || 0; P.heroCd = data.heroCd == null ? 45 : data.heroCd;
-      P.cap = clamp(data.cap | 0 || CAP, 1, CAP);
+      P.cap = clamp(data.cap | 0 || DEFAULT_CAP, 1, CAP);
       P.scaleIdx = clamp(data.scaleIdx | 0, 0, SCALES.length - 1); P.log = data.log || []; P.founder = data.founder || null;
       P.agents = data.agents.map(s => {
         const a = makeAgent(s.spec, s.x, s.z, s.growth, s.energy, s.clan);
