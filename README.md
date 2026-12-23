@@ -6,7 +6,7 @@
 
 點擊下方連結即可直接在瀏覽器中與生物即時互動：
 
-👉 **[點此直接開啟：THERMOPEDA QUADRATA 生物觀測室](https://brown-l.github.io/bn-project/)**
+👉 **[點此直接開啟：THERMOPEDA QUADRATA 生物觀測室（M6 開園版）](https://brown-l.github.io/bn-project/)**
 
 ---
 

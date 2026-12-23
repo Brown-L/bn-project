@@ -1,0 +1,3 @@
+@mediapipe/hands 0.4.1675469240 (Google, Apache License 2.0). Files copied unchanged from the npm package for local, offline use:
+hands.binarypb, hands_solution_packed_assets.data, hands_solution_packed_assets_loader.js, hands_solution_simd_wasm_bin.js/.wasm,
+hands_solution_wasm_bin.js/.wasm, hand_landmark_lite.tflite, hands.js. ml5.min.js is ml5.js 1.5.1 (see ../ml5-LICENSE.md).
