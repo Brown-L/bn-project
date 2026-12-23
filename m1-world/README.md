@@ -44,7 +44,7 @@
    * 參考依據：不可知危險、異常物理區域與非人類邏輯生態環境的文學原型。
 2. [黃石國家公園地熱特徵與嗜熱微生物 — U.S. National Park Service (NPS)](https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm)
    * 參考依據：地熱噴泉成因、礦物沉積梯級與極端環境嗜熱菌生態結構。
-3. [NOAA 海洋探索：深海熱泉與化能合成生態 — NOAA Ocean Exploration](https://oceanexplorer.noaa.gov/facts/vents.html)
+3. [NOAA 國家海洋局：什麼是深海熱泉？（What is a hydrothermal vent?）— NOAA National Ocean Service](https://oceanservice.noaa.gov/facts/vents.html)
    * 參考依據：深海黑煙囪形成、無光深海食物鏈與硫化氫化能合成生物機制。
 4. [NASA 地球觀測站：南極沃斯托克冰下湖探勘 — NASA Earth Observatory](https://earthobservatory.nasa.gov/images/7323/lake-vostok)
    * 參考依據：南極數千公尺冰蓋下方封閉湖泊的遙測發現與極端孤立生態。
