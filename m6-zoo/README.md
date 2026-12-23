@@ -10,10 +10,14 @@
 ## 這一站要交的四件套
 
 - [x] 程式碼：展出版本（要能用網址打開，`index.html` 放這個資料夾）→ <https://brown-l.github.io/bn-project/m6-zoo/>
-- [ ] 截圖或影片：展演紀錄
+- [x] 截圖或影片：展演紀錄（`m6-zoo.mp4`）
 - [x] 反思：下面那段，一百到兩百字，自己寫
 - [x] AI 揭露欄：下面的表格
 - [ ] 簡報 PDF：檔名 `m6-簡報.pdf`，放這個資料夾裡（導覽簡報）
+
+### 展演紀錄影片
+
+<video src="m6-zoo.mp4" controls width="100%"></video>
 
 ## 反思
 
